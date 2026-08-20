@@ -1,0 +1,21 @@
+# IFC source data never belongs in this repository
+*.ifc
+
+# Python and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Environments and editors
+.venv/
+.idea/
+.vscode/
+
+# Transient run artifacts and logs
+*.tmp
+*.log
+results/_work/
+
+# Individual output files larger than 5 MB are excluded by the batch writer;
+# Git cannot express a size predicate, so this documents the enforced policy.
