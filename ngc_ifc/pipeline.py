@@ -107,7 +107,10 @@ def run_model(
     commit = git_commit()
     result_stamp = stamp(budget, commit)
     output_dir.mkdir(parents=True, exist_ok=True)
-    stats_payload = {"stamp": result_stamp, "manifest_ok": manifest_ok, **bundle.stats}
+    stats_payload = {
+        "stamp": result_stamp, "manifest_ok": manifest_ok, **bundle.stats,
+        "access_elements": [bundle.elements[element_id] for element_id in sorted(bundle.elements)],
+    }
     json_dump(output_dir / "A3_graph_stats.json", stats_payload)
     draw_stage_a(bundle, output_dir)
     result = decompose(bundle, budget=budget, method=method)

@@ -61,3 +61,6 @@
   and zero-area pieces are explicitly filtered before centroid access, then the
   affected fault class is rerun rather than accepting an avoidable implementation
   failure as parser brittleness.
+- `A3_graph_stats.json` includes a complete `access_elements` audit list. Each
+  access node records each endpoint and its geometric rule explicitly; a
+  one-sided match records the generated per-storey EXTERIOR endpoint separately.

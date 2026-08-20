@@ -315,6 +315,12 @@ def build_geometric_graph(model: Any, source_path: Path, element_timeout_s: floa
             "weight_uniform": 1.0,
             "endpoints": endpoints.copy(),
             "evidence": evidence,
+            "endpoint_evidence": [
+                {"space_id": endpoint, "rule": evidence} for endpoint in endpoints
+            ] + ([{
+                "space_id": f"EXTERIOR::{storey_id}",
+                "rule": "single_geometric_endpoint_exterior",
+            }] if len(endpoints) == 1 else []),
             "center": center,
             "boundary_spaces": sorted(relationship_spaces),
             "boundary_agreement": agreement,
@@ -377,6 +383,10 @@ def build_geometric_graph(model: Any, source_path: Path, element_timeout_s: floa
                 "endpoints": landing_spaces, "width_m": None, "height_m": shape.z_max - shape.z_min,
                 "weight": 1.0, "weight_uniform": 1.0,
                 "evidence": "vertical_footprint_storey_intersection",
+                "endpoint_evidence": [
+                    {"space_id": endpoint, "rule": "vertical_footprint_storey_intersection"}
+                    for endpoint in landing_spaces
+                ],
                 "center": (shape.footprint.centroid.x, shape.footprint.centroid.y),
             }
             elements[record["id"]] = record
