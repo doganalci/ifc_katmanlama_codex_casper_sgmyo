@@ -14,6 +14,7 @@ import networkx as nx
 from matplotlib.patches import Polygon as MplPolygon
 
 from .graph import GraphBundle
+from .decomposition import Decomposition
 
 
 EVIDENCE_COLORS = {
@@ -143,4 +144,87 @@ def draw_stage_a(bundle: GraphBundle, output_dir: Path) -> list[Path]:
     fig.savefig(overview, dpi=160)
     plt.close(fig)
     paths.append(overview)
+    return paths
+
+
+def draw_stage_bc(bundle: GraphBundle, result: Decomposition, output_dir: Path) -> list[Path]:
+    """Draw block-cut, Layer 1 plans, final plans, and the quotient graph."""
+    paths: list[Path] = []
+    tree_data = result.layer1["block_cut_tree"]
+    tree = nx.Graph()
+    for node in tree_data["nodes"]:
+        tree.add_node(node["id"], **node)
+    tree.add_edges_from(tree_data["edges"])
+    fig, ax = plt.subplots(figsize=(11, 8), constrained_layout=True)
+    if tree.number_of_nodes():
+        pos = nx.spring_layout(tree, seed=0)
+        blocks = [node for node, data in tree.nodes(data=True) if data.get("kind") == "block"]
+        articulations = [node for node, data in tree.nodes(data=True) if data.get("kind") == "articulation"]
+        nx.draw_networkx_nodes(tree, pos, nodelist=blocks, node_shape="s", node_color="#9ecae1", node_size=500, ax=ax)
+        nx.draw_networkx_nodes(tree, pos, nodelist=articulations, node_shape="o", node_color="#fc9272", node_size=320, ax=ax)
+        nx.draw_networkx_edges(tree, pos, ax=ax)
+        labels = {node: (node if not node.startswith("A::") else node[3:15] + "…") for node in tree.nodes}
+        nx.draw_networkx_labels(tree, pos, labels=labels, font_size=7, ax=ax)
+    ax.set_title("B1 — Block-cut tree (squares: blocks; circles: articulation nodes)")
+    ax.axis("off")
+    path = output_dir / "B1_blockcut_tree.png"
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+    paths.append(path)
+
+    block_partition = {
+        space_id: block["id"]
+        for block in result.layer1["blocks"] for space_id in block["space_ids"]
+    }
+    bridges = {tuple(pair) for pair in result.layer1["bridge_pairs"]}
+    articulation_spaces = set(result.layer1["articulation_spaces"])
+    for storey_id, storey in bundle.storeys.items():
+        block_path = output_dir / f"B2_storey_blocks_{slug(storey['name'])}.png"
+        draw_storey_plan(
+            bundle, storey_id, block_path, partition=block_partition,
+            bridges=bridges, articulations=articulation_spaces,
+            title_prefix="Stage B structural blocks",
+        )
+        paths.append(block_path)
+        final_path = output_dir / f"C1_storey_final_{slug(storey['name'])}.png"
+        draw_storey_plan(
+            bundle, storey_id, final_path, partition=result.assignment,
+            bridges=bridges, articulations=articulation_spaces,
+            title_prefix="Stage C final subgraphs",
+        )
+        paths.append(final_path)
+
+    quotient = nx.MultiGraph()
+    for group_id in sorted(set(result.assignment.values())):
+        quotient.add_node(group_id, size=sum(value == group_id for value in result.assignment.values()))
+    for left, right, element_id in result.quotient_edges:
+        if left not in quotient:
+            quotient.add_node(left, size=0)
+        if right not in quotient:
+            quotient.add_node(right, size=0)
+        element = bundle.elements.get(element_id, {})
+        width = element.get("width_m")
+        label = element.get("name", element_id)
+        if width is not None:
+            label += f" ({width:.2f} m)"
+        quotient.add_edge(left, right, key=element_id, label=label)
+    fig, ax = plt.subplots(figsize=(10, 7), constrained_layout=True)
+    if quotient.number_of_nodes():
+        simple = nx.Graph(quotient)
+        pos = nx.spring_layout(simple, seed=0, weight=None)
+        sizes = [350 + 220 * quotient.nodes[node].get("size", 0) for node in quotient.nodes]
+        colors = ["#fb6a4a" if node == "EXTERIOR" else "#74c476" for node in quotient.nodes]
+        nx.draw_networkx_nodes(quotient, pos, node_size=sizes, node_color=colors, edgecolors="#222222", ax=ax)
+        nx.draw_networkx_labels(quotient, pos, font_size=9, ax=ax)
+        nx.draw_networkx_edges(quotient, pos, width=1.8, alpha=0.7, ax=ax)
+        pair_labels: dict[tuple[str, str], list[str]] = {}
+        for left, right, data in quotient.edges(data=True):
+            pair_labels.setdefault(tuple(sorted((left, right))), []).append(data["label"])
+        nx.draw_networkx_edge_labels(simple, pos, edge_labels={pair: "\n".join(labels) for pair, labels in pair_labels.items()}, font_size=6, ax=ax)
+    ax.set_title("C2 — Quotient graph (node size proportional to spaces)")
+    ax.axis("off")
+    path = output_dir / "C2_quotient_graph.png"
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+    paths.append(path)
     return paths

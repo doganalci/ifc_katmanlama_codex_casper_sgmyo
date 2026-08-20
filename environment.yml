@@ -1,0 +1,21 @@
+name: ngc_a
+channels:
+  - conda-forge
+channel_priority: strict
+dependencies:
+  - python=3.11
+  - ifcopenshell=0.8.5
+  - networkx
+  - shapely
+  - numpy
+  - matplotlib=3.10.8
+  - plotly
+  - pandas
+  - scipy
+  - scikit-learn
+  - python-igraph
+  - leidenalg
+  - psutil
+  - pytest
+  - lark
+  - libsqlite=3.53.4

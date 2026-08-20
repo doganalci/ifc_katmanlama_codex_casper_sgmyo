@@ -36,3 +36,23 @@
 - Multiple access elements between the same two spaces are retained in an
   `elements` edge list; their width capacities sum in the simple collapsed view.
   This prevents parallel doors from being misclassified as a single bridge.
+- The initial conda solve mixed default-channel Matplotlib with conda-forge
+  binary dependencies; every PNG render terminated in native code. Decision:
+  reinstall Matplotlib 3.10.8 and its base from conda-forge with strict channel
+  priority. On Windows, commands must use `conda run -n ngc_a` or an activated
+  prompt so dependency DLL directories are on `PATH`; invoking the environment's
+  `python.exe` directly is insufficient for rendering.
+- The strict-channel repair exposed a missing `sqlite3.dll` from `libsqlite`;
+  IfcOpenShell continued with a harmless "No SQL support" warning. A forced
+  conda-forge reinstall of `libsqlite=3.53.4` restored the DLL and removed the
+  warning. This affected only optional IfcOpenShell SQL support, not graph data.
+- Layer 1 assigns a shared articulation space to the incident block with the
+  most internal edges, then the smaller block, then a stable index tie. Any
+  components exposed by that ownership choice are split, guaranteeing that
+  every candidate handed to Layer 2 is connected.
+- `EXTERIOR` participates in structural analysis and quotient edges but is not
+  a reported space subgraph. Exterior doors appear in the cut set with
+  `EXTERIOR` as one side, preserving the accessibility interpretation.
+- A physical access is called a bridge only when its collapsed node pair is a
+  NetworkX bridge and exactly one physical element realizes that pair. Parallel
+  doors are retained but no individual parallel door is falsely called critical.

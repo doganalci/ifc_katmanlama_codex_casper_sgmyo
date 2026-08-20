@@ -14,3 +14,14 @@
 - Corrected IFC storey lookup after an evidence audit showed Archicad spaces are
   aggregated under storeys rather than spatially contained.
 - Added and passed unit-normalisation and two-room geometric matching tests.
+- Diagnosed a reproducible native Matplotlib crash with a one-line plot,
+  replaced the mixed-channel package with conda-forge Matplotlib 3.10.8, and
+  confirmed rendering works when the conda environment is activated.
+- Repaired the missing conda-forge `libsqlite` runtime DLL and verified Python's
+  SQLite module again.
+- Implemented Layer 1 bridge/articulation/block-cut analysis, weighted
+  Girvan–Newman and optional Leiden refinement, shared C3 serialization,
+  partition/storey metrics, ten-repeat door-removal stability, all B/C figures,
+  model reports, failure artifacts, and subprocess-isolated batch execution.
+- Completed a full dry run on `AC20-FZK-Haus.ifc`; all required A1–C3 files,
+  metrics, and report were generated in 4.36 seconds of worker runtime.
