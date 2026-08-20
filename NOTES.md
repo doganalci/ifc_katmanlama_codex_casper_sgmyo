@@ -56,3 +56,8 @@
 - A physical access is called a bridge only when its collapsed node pair is a
   NetworkX bridge and exactly one physical element realizes that pair. Parallel
   doors are retained but no individual parallel door is falsely called critical.
+- The first stress batch exposed a `GEOSException` while sorting an empty
+  polygon produced from a truncated model's incomplete geometry. Decision: empty
+  and zero-area pieces are explicitly filtered before centroid access, then the
+  affected fault class is rerun rather than accepting an avoidable implementation
+  failure as parser brittleness.

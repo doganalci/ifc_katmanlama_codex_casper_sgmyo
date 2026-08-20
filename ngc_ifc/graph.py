@@ -116,13 +116,14 @@ def _derive_spaces(
             continue
         free = envelope.difference(unary_union(obstacle_polys)).buffer(0) if not envelope.is_empty else Polygon()
         polygons = list(free.geoms) if hasattr(free, "geoms") else [free]
+        polygons = [polygon for polygon in polygons if not polygon.is_empty and polygon.area > 0]
         occupied = unary_union([item["footprint"] for item in existing]).buffer(0) if existing else Polygon()
         index = 0
         for polygon in sorted(polygons, key=lambda p: (-p.area, p.centroid.x, p.centroid.y)):
             candidate = polygon.difference(occupied).buffer(0)
             parts = list(candidate.geoms) if hasattr(candidate, "geoms") else [candidate]
             for part in parts:
-                if part.area <= 1.0:
+                if part.is_empty or part.area <= 1.0:
                     continue
                 index += 1
                 derived.append({

@@ -25,3 +25,6 @@
   model reports, failure artifacts, and subprocess-isolated batch execution.
 - Completed a full dry run on `AC20-FZK-Haus.ifc`; all required A1–C3 files,
   metrics, and report were generated in 4.36 seconds of worker runtime.
+- Ran the four real models (4/4 usable) and the first full stress pass (20 ran,
+  12 failed, including four avoidable empty-geometry failures on truncations).
+- Hardened derived-space geometry against empty GEOS components before rerun.
